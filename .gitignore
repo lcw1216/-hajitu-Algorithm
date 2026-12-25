@@ -32,3 +32,6 @@ nowcoder.cpp
 # === 二进制/缓存 ===
 *.bin
 *.log
+
+# === Kimi Code 本地诊断文件 ===
+.kimi-cli-diagnosis/
