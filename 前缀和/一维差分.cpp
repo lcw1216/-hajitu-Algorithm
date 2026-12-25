@@ -1,21 +1,25 @@
-#include<bits/stdc++.h>
+#include <bits/stdc++.h>
 using namespace std;
-int main(){
-    int len,t;
-    cin>>len>>t;
-    vector<int> nums(len);
-    for(int i=0;i<len;i++)cin>>nums[i];
-    vector<int> diff(len+2,0);
-    while(t--){
-        int l,r,c;
-        cin>>l>>r>>c;
-        diff[l]+=c;
-        diff[r+1]-=c;
-    }
-    for(int i=1;i<=len;i++){
-        diff[i]+=diff[i-1];
-        nums[i-1]+=diff[i];
-    }
-    for(int i=0;i<len;i++)cout<<nums[i]<<endl;
-    return 0;
+
+// diff 的长度应为 n + 2，l、r 为从 1 开始的闭区间下标
+void range_add(vector<int>& diff, int l, int r, int value) {
+    diff[l] += value;
+    diff[r + 1] -= value;
 }
+
+// 将差分数组表示的增量应用到原数组，原数组不被修改
+vector<int> apply_diff(const vector<int>& nums, const vector<int>& diff) {
+    vector<int> ans = nums;
+    int delta = 0;
+    for (size_t i = 1; i <= nums.size(); ++i) {
+        delta += diff[i];
+        ans[i - 1] += delta;
+    }
+    return ans;
+}
+
+// 使用示例：
+// vector<int> a = {1, 2, 3};
+// vector<int> diff(a.size() + 2, 0);
+// range_add(diff, 1, 2, 5);
+// auto ans = apply_diff(a, diff); // {6, 7, 3}

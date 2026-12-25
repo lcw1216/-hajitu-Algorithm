@@ -1,15 +1,15 @@
-#include<bits/stdc++.h>
+#include <bits/stdc++.h>
 using namespace std;
-vector<int> prefix_sum(vector<int> nums){
-    int n = nums.size();
-    vector<int> pre(n+1,0);
-    for(int i=1;i<=n;i++)pre[i]=pre[i-1]+nums[i-1];
+
+// pre[i] 表示 nums 前 i 个元素之和，pre[0] = 0
+vector<int> prefix_sum(const vector<int>& nums) {
+    vector<int> pre(nums.size() + 1, 0);
+    for (size_t i = 0; i < nums.size(); ++i) {
+        pre[i + 1] = pre[i] + nums[i];
+    }
     return pre;
 }
-int main(){
-    vector<int> nums(10);
-    for(int i=0;i<10;i++)nums[i]=i+1;
-    vector<int> pre = prefix_sum(nums);
-    for(int i=0;i<=10;i++)cout<<pre[i]<<endl;
-    return 0;
-}
+
+// 使用示例：
+// vector<int> nums = {1, 2, 3};
+// auto pre = prefix_sum(nums); // {0, 1, 3, 6}
