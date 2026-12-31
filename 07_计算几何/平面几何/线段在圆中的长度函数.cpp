@@ -1,55 +1,34 @@
-#include<bits/stdc++.h>
+#include <bits/stdc++.h>
 using namespace std;
-typedef double db;
-const db eps = 1e-12;
-vector<db> to_mid(db x0,db y0,db rr,db ax,db ay,db bx,db by){
-    db dx = bx - ax,dy = by - ay;
-    db a = dx*dx+dy*dy;
-    db b = dx*(ax-x0)+dy*(ay-y0);
-    db c = (ax-x0)*(ax-x0)+(ay-y0)*(ay-y0)-rr*rr;
-    db dt = b*b-a*c;
-    if(dt<0)return {0.0,-1.0};
-    db sum = sqrt(dt);
-    db t1 = (-b-sum)/a,t2 = (-b+sum)/a;
-    if(t1>t2)swap(t1,t2);
-    db l = max(t1,0.0),r = min(t2,1.0);
-    if(l>r){
-        if(l-r<eps){
-            db t = (l+r)/2.0;
-            return {t,t};
-        }
-        return {0.0,-1.0};
+using ll = long long;
+
+// 计算线段 AB 落在若干圆盘并集内的长度，重叠部分只算一次
+// circles 每项是 {圆心 x,圆心 y,非负半径}，时间 O(m log m)
+using Real = long double;
+Real circle_length(Real ax,Real ay,Real bx,Real by,const vector<array<Real,3>>& circles){
+    Real dx = bx-ax,dy = by-ay,len = hypot(dx,dy);
+    if(len==0) return 0;
+    dx /= len;
+    dy /= len;
+    vector<pair<Real,Real>> seg;
+    for(auto [x,y,r]:circles){
+        // 投影到以 A 为原点、AB 为正方向的数轴
+        Real mid = (x-ax)*dx+(y-ay)*dy;
+        Real h = abs((x-ax)*dy-(y-ay)*dx);
+        if(h>=r) continue;
+        Real half = sqrt((r-h)*(r+h));
+        Real l = max(0.0L,mid-half),right = min(len,mid+half);
+        if(l<right) seg.push_back({l,right});
     }
-    return {l,r};
-}
-int main(){
-    db x1,y1,r1,x2,y2,r2;
-    db a,b,c,d;
-    cin>>x1>>y1>>r1;
-    cin>>x2>>y2>>r2;
-    cin>>a>>b>>c>>d;
-    db dx = c-a,dy = d-b;
-    db xd_len = hypot(dx,dy);
-    if(xd_len<eps){cout<<0.0<<endl;return 0;}
-    vector<db> mid1 = to_mid(x1,y1,r1,a,b,c,d);
-    vector<db> mid2 = to_mid(x2,y2,r2,a,b,c,d);
-    vector<vector<db>> mids;
-    if(mid1[0]<=mid1[1])mids.push_back(mid1);
-    if(mid2[0]<=mid2[1])mids.push_back(mid2);
-    if(mids.empty()){cout<<0.0<<endl;return 0;}
-    sort(mids.begin(),mids.end());
-    db t = 0.0;
-    db l = mids[0][0],r = mids[0][1];
-    if(mids.size()==2){
-        if(mids[1][0]<=r+eps)r = max(r,mids[1][1]);
-        else {
-            t += r-l;
-            l = mids[1][0];
-            r = mids[1][1];
-        }
+    sort(seg.begin(),seg.end());
+    Real ans = 0,end = 0;
+    for(auto [l,r]:seg){
+        if(r>end) ans += r-max(l,end);
+        end = max(end,r);
     }
-    t+=r-l;
-    db ans = t*xd_len;
-    printf("%.10f",ans);
-    return 0;
+    return ans;
 }
+
+// 使用示例（放在 solve 里）
+// auto len = circle_length(-3,0,3,0,{{0,0,1},{1,0,1}});
+// assert(abs(len-3)<1e-10);

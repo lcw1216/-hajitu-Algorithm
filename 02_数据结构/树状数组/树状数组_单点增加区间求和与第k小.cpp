@@ -1,50 +1,41 @@
-#include<bits/stdc++.h>
+#include <bits/stdc++.h>
 using namespace std;
 using ll = long long;
-//构建可以计算前缀的树状数组
-const ll MAXN = 2e6+10;
-vector<ll> c(MAXN+1),b(MAXN+1);
-ll lowbit(ll x){return x & -x;}
-ll getsum(ll x,vector<ll>&c){
-    ll ans = 0;
-    while(x>0){
-        ans+=c[x];
-        x-=lowbit(x);
+
+// 下标 1..n，初始全零。单点增加、前缀和、闭区间和、第 k 小均为 O(log n)
+struct FreqBIT{
+    vector<ll> tree;
+    FreqBIT(int n):tree(n+1){}
+    void add(int i,ll v){
+        assert(i>0);
+        for(;i<(int)tree.size();i+=i&-i) tree[i] += v;
     }
-    return ans;
-}
-void add(ll x,ll k,vector<ll>&c){
-    while(x<=MAXN){
-        c[x]+=k;
-        x+=lowbit(x);
+    ll pre(int i) const{
+        ll sum{};
+        for(;i>0;i-=i&-i) sum += tree[i];
+        return sum;
     }
-}
-ll kth(ll k,vector<ll>&c){
-    ll idx = 0;
-    ll bm = 1;
-    while((bm<<1)<=MAXN)bm <<= 1;
-    for(ll st=bm;st;st>>=1){
-        ll nt = idx+st;
-        if(nt<=MAXN&&c[nt]<k){
-            idx = nt;
-            k -= c[nt];
+    ll query(int l,int r) const{
+        return l>r ? ll{} : pre(r)-pre(l-1);
+    }
+    // 要求每个位置的频数非负，返回前缀和首次达到 k 的下标，越界返回 -1
+    int kth(ll k) const{
+        int n = tree.size()-1,pos = 0,step = 1;
+        if(k<=0 || k>pre(n)) return -1;
+        while(step<=n/2) step *= 2;
+        for(;step;step>>=1){
+            int next = pos+step;
+            if(next<=n && tree[next]<k){
+                pos = next;
+                k -= tree[pos];
+            }
         }
+        return pos+1;
     }
-    return idx+1;
-}
-ll query(ll l,ll r,vector<ll>&c){
-    if(l>r) return 0;
-    return getsum(r,c)-getsum(l-1,c);
-}
-//在树状数组上二分查找第k大的树
-//只有对统计树状数组的出现频率才能二分，考虑到离散化，所有树状数组都可实现
-//多测记得清空
-int main(){
-    int x;cin>>x;
-    for(int i=1;i<=x;i++){
-        add(i,1,c);
-    }
-    int ans = kth(3,c);
-    cout<<ans<<endl;
-    return 0;
-}
+};
+
+// 使用示例（放在 solve 里）
+// FreqBIT t(5);
+// t.add(2,2);
+// t.add(5,1);
+// assert(t.kth(2)==2 && t.kth(3)==5 && t.kth(4)==-1);

@@ -1,19 +1,31 @@
-const int N = 1e5 + 10;
-int n, f[N];
-void init()
-{
-    for (int i = 1; i <= n; i++)
-    {
-        f[i] = i;
+#include <bits/stdc++.h>
+using namespace std;
+using ll = long long;
+
+// 点编号 1..n，按大小合并和路径压缩，均摊 O(α(n))
+struct DSU{
+    vector<int> fa,sz;
+    DSU(int n):fa(n+1),sz(n+1,1){
+        iota(fa.begin(),fa.end(),0);
     }
-}
-int find(int x)
-{
-    if (x == f[x]) return x;
-    return f[x] = find(f[x]);
-}
-void join(int c1, int c2)
-{
-    int f1 = find(c1), f2 = find(c2);
-    if (f1 != f2) f[f1] = f2;
-}
+    int find(int x){
+        if(fa[x]!=x) fa[x] = find(fa[x]);
+        return fa[x];
+    }
+    // 已连通返回 false，否则合并并返回 true
+    bool join(int x,int y){
+        x = find(x);
+        y = find(y);
+        if(x==y) return false;
+        if(sz[x]<sz[y]) swap(x,y);
+        fa[y] = x;
+        sz[x] += sz[y];
+        return true;
+    }
+    int size(int x){return sz[find(x)];}
+};
+
+// 使用示例（放在 solve 里）
+// DSU d(4);
+// d.join(1,3);
+// assert(d.find(1)==d.find(3) && d.size(1)==2);

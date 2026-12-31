@@ -1,32 +1,28 @@
-#include<bits/stdc++.h>
+#include <bits/stdc++.h>
 using namespace std;
-//贪心构造
-string int_to_bit(int n){
-    if(n==0)return "0";
+using ll = long long;
+
+#include <charconv>
+// 无符号 64 位整数与二进制串互转，不带 0b 前缀，时间 O(位数)
+string int_to_bit(unsigned long long x){
     string s;
-    while(n>0){
-        s.push_back((char)(n%2+'0'));
-        n/=2;
-    }
+    do{
+        s += char('0'+(x&1));
+        x >>= 1;
+    }while(x);
     reverse(s.begin(),s.end());
     return s;
 }
-int bit_to_int(string s){
-    int len = s.length(),pos = -1;
-    for(int i=0;i<len;i++){
-        if(s[i]=='1'){pos = i;break;}
-    }
-    if(pos==-1||len==0)return 0;
-    else if(pos==len- 1)return 1;
-    int ans = 1;
-    for(int i=pos+1;i<len;i++){
-        ans*=2;
-        if(s[i]=='1')ans++;
-    }
-    return ans;
+
+// 可有前导零，空串、非法字符或溢出返回 nullopt
+optional<unsigned long long> bit_to_int(string_view s){
+    if(s.empty()) return nullopt;
+    unsigned long long x;
+    auto [p,ec] = from_chars(s.data(),s.data()+s.size(),x,2);
+    if(ec!=errc{} || p!=s.data()+s.size()) return nullopt;
+    return x;
 }
-int main(){
-    int n;cin>>n;
-    
-    return 0;
-}
+
+// 使用示例（放在 solve 里）
+// assert(int_to_bit(0)=="0" && bit_to_int("00101")==5);
+// assert(!bit_to_int("102"));

@@ -1,24 +1,27 @@
-#include<bits/stdc++.h>
+#include <bits/stdc++.h>
 using namespace std;
-//归并排序求逆序对数量
-int a[500005],c[500005];
-long long ans = 0;
-void to_cnt(int l,int r){
-    if(l==r)return;
-    int mid = (l+r)/2,i = l,j = mid+1,k = l;
-    to_cnt(l,mid);to_cnt(mid+1,r);
-    while(i<=mid&&j<=r){
-        if(a[i]<=a[j])c[k++] = a[i++];
-        else {c[k++] = a[j++];ans += mid-i+1;}
-    }
-    while(i<=mid) c[k++] = a[i++];
-    while(j<=r) c[k++] = a[j++];
-    for(int m = l;m <= r;m++)a[m] = c[m];
+using ll = long long;
+
+// 统计 i<j 且 a[i]>a[j] 的对数，不改变原数组。时间 O(n log n)，空间 O(n)
+ll inversion_count(vector<ll> a){
+    vector<ll> tmp(a.size());
+    function<ll(int,int)> dfs = [&](int l,int r)->ll{
+        if(r-l<=1) return 0;
+        int mid = l+(r-l)/2,i = l,j = mid;
+        ll ans = dfs(l,mid)+dfs(mid,r);
+        for(int k=l;k<r;k++){
+            if(j==r || (i<mid && a[i]<=a[j])) tmp[k] = a[i++];
+            else{
+                tmp[k] = a[j++];
+                ans += mid-i; // 左半段剩余的数都比当前数大
+            }
+        }
+        copy(tmp.begin()+l,tmp.begin()+r,a.begin()+l);
+        return ans;
+    };
+    return dfs(0,a.size());
 }
-int main(){
-    int n;cin>>n;
-    for(int i=1;i<=n;i++)cin>>a[i];
-    to_cnt(1,n);
-    cout<<ans<<endl;
-    return 0;
-}
+
+// 使用示例（放在 solve 里）
+// assert(inversion_count({3,1,1})==2);
+// assert(inversion_count({})==0);

@@ -1,22 +1,25 @@
-#include<bits/stdc++.h>
+#include <bits/stdc++.h>
 using namespace std;
-//十进制转换二进制字符串
-string to_b(int x){
-    string ans;
-    while(x>0){
-        ans.push_back((char)(x%2+'0'));
-        x/=2;
-    }
-    reverse(ans.begin(),ans.end());
-    return ans;
+using ll = long long;
+
+#include <charconv>
+// 无符号整数转 2..36 进制，默认二进制，非法进制返回空串，时间 O(位数)
+string to_b(unsigned long long x,int base=2){
+    if(base<2 || base>36) return "";
+    char buf[65];
+    auto res = to_chars(buf,buf+65,x,base);
+    return string(buf,res.ptr);
 }
-//二进制字符串转换十进制
-int to_v(string s){
-    if(s.empty()||s=="0")return 0;
-    int tp = 1,ans = 0;
-    for(int i=(int)s.length()-1;i>=0;i--){
-        if(s[i]=='1')ans+=tp;
-        tp*=2;
-    }
-    return ans;
+
+// 不带前缀，大小写均可。非法输入或超出无符号 64 位范围返回 nullopt
+optional<unsigned long long> to_v(string_view s,int base=2){
+    if(s.empty() || base<2 || base>36) return nullopt;
+    unsigned long long x;
+    auto [p,ec] = from_chars(s.data(),s.data()+s.size(),x,base);
+    if(ec!=errc{} || p!=s.data()+s.size()) return nullopt;
+    return x;
 }
+
+// 使用示例（放在 solve 里）
+// assert(to_b(0)=="0" && to_b(255,16)=="ff");
+// assert(to_v("FF",16)==255 && !to_v("2",2));

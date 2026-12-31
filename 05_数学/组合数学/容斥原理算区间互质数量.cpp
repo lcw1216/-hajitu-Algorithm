@@ -1,52 +1,25 @@
-#include<bits/stdc++.h>
+#include <bits/stdc++.h>
 using namespace std;
-// 质因数分解
-vector<int> to_ys(int tar){
-    vector<int> ans;
-    for(int i=2;i*i<=tar;i++){
-        if(tar%i==0){
-            ans.push_back(i);
-            while(tar%i==0)tar/=i;
-        }
+using ll = long long;
+
+// 正整数 1<=l<=r，n>0，返回 [l,r] 内与 n 互质的数的个数
+// k 是不同质因子数，时间 O(sqrt(n)+2^k)
+ll coprime_count(ll l,ll r,ll n){
+    vector<ll> primes;
+    for(ll i=2;i<=n/i;i++) if(n%i==0){
+        primes.push_back(i);
+        while(n%i==0) n /= i;
     }
-    if(tar>1)ans.push_back(tar);
-    return ans;
+    if(n>1) primes.push_back(n);
+    // 先排除不选当前质因子的情况中，同时能被它整除的数
+    function<ll(int,ll)> dfs = [&](int i,ll prod)->ll{
+        if(i==(int)primes.size()) return r/prod-(l-1)/prod;
+        ll ans = dfs(i+1,prod);
+        if(prod<=r/primes[i]) ans -= dfs(i+1,prod*primes[i]);
+        return ans;
+    };
+    return dfs(0,1);
 }
-//计算有多少个1 r中的数与n互质
-int to_ct(int r,int n){
-    vector<int> ys = to_ys(n);
-    int len = r;
-    int yss = ys.size();
-    for(int i=1;i<(1<<yss);i++){
-        int ct = 0,tp = 1;
-        bool out = false;
-        for(int j=0;j<yss;j++){
-            if(i & (1 << j)){
-                if(tp>r/ys[j]){out=true;break;}
-                tp*=ys[j];
-                ct++;}
-            }
-        if(out)continue;
-        if(ct%2==1)len-=(r/tp);else len+=(r/tp);
-    }
-    return len;
-}
-//计算有多少个l r中的数与n互质
-int to_res(int l,int r,int n){
-    int ans = to_ct(r,n);
-    if(l>1)ans-=to_ct(l-1,n);
-    return ans;
-}
-int main(){
-    ios::sync_with_stdio(false);
-    cin.tie(0);
-    int T;cin>>T;
-    while(T--){
-        int l,r,n;cin>>l>>r>>n;
-        int zhi = to_res(l,r,n);
-        int len = r-l+1;
-        int ans = (len-zhi)*2+zhi;
-        cout<<ans<<endl;
-    }
-    return 0;
-}
+
+// 使用示例（放在 solve 里）
+// assert(coprime_count(2,10,6)==2); // 5 和 7

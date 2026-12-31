@@ -2,12 +2,23 @@
 using namespace std;
 using ll = long long;
 
-bool lt(const string&x,const string&y){
+// 输入均为非空非负十进制整数串，允许前导零。减法可返回负数，除法向下取整
+// 加减 O(n+m)，乘除 O(n*m)，除零返回 "ERROR"
+string trim_zero(const string& s){
+    size_t i = s.find_first_not_of('0');
+    return i==string::npos ? "0" : s.substr(i);
+}
+
+bool lt(string x,string y){
+    x = trim_zero(x);
+    y = trim_zero(y);
     if(x.size()!=y.size())return x.size()<y.size();
     return x<y;
 }
 
 string str_sum(string s1,string s2){
+    s1 = trim_zero(s1);
+    s2 = trim_zero(s2);
     int i = s1.length()-1;
     int j = s2.length()-1;
     int carry = 0;
@@ -24,6 +35,8 @@ string str_sum(string s1,string s2){
 }
 
 string str_sub(string a, string b) {
+    a = trim_zero(a);
+    b = trim_zero(b);
     bool neg = false;
     if (lt(a, b)) { swap(a, b); neg = true; }
     int i = a.size() - 1, j = b.size() - 1;
@@ -61,7 +74,9 @@ string str_mul(string a, string b) {
     return ans.empty() ? "0" : ans;
 }
 
+// 长除法中乘一个十进制数字 b（0..9）
 string str_mul_single(string a, int b) {
+    a = trim_zero(a);
     if (a == "0" || b == 0) return "0";
     int carry = 0;
     string ans = "";
@@ -76,6 +91,8 @@ string str_mul_single(string a, int b) {
 }
 
 string str_div(string a, string b) {
+    a = trim_zero(a);
+    b = trim_zero(b);
     if (b == "0") return "ERROR";
     if (lt(a, b)) return "0";
     string rem = "";
@@ -98,19 +115,8 @@ string str_div(string a, string b) {
     return ans;
 }
 
-void solve(){
-    string a,b;cin>>a>>b;
-    cout<<str_sum(a,b)<<" "<<str_sub(a,b)<<" "<<str_mul(a,b)<<" "<<str_div(a,b)<<"\n";
-}
-
-int main(){
-    ios::sync_with_stdio(false);
-    cin.tie(0);
-    cout.tie(0);
-    int t = 1;
-    cin >> t;
-    while (t--){
-        solve();
-    }
-    return 0;
-}
+// 使用示例（放在 solve 里）
+// assert(str_sum("009","1")=="10");
+// assert(str_sub("001","2")=="-1");
+// assert(str_mul("123","45")=="5535");
+// assert(str_div("123","004")=="30" && str_div("1","00")=="ERROR");

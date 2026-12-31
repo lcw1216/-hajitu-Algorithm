@@ -1,61 +1,50 @@
 #include <bits/stdc++.h>
 using namespace std;
+using ll = long long;
 
-// 对拍模板（整合自原「对拍」文件夹下的 4 个文件：数据生成器、暴力代码、预期的标准代码、检查代码）
-// 用法：
-//   1. 在 generate() 中编写数据生成逻辑（注意保证数据合法性）。
-//   2. 在 brute() 中编写暴力/对拍基准逻辑（从参数读入，写到返回值）。
-//   3. 在 stdSolve() 中编写你的正解逻辑（同样从参数读入，写到返回值）。
-//   4. 直接编译运行本文件即可，无需分别编译多个 exe，也无需外部 fc 命令。
-//   5. 一旦发现答案不一致，会自动把出错测试点写入当前目录的 1.in 并停止。
-
-mt19937 rng(chrono::steady_clock::now().time_since_epoch().count());
-
-// 生成 [x, y] 内的随机整数（闭区间）
-int getInt(int x, int y) {
-    return uniform_int_distribution<int>(x, y)(rng);
-}
-
-// 1. 数据生成器（原 数据生成器.cpp，原先生成 1.in）
-string generate() {
+// 对拍示例：求数组逆序对。换题时替换 generate、brute、stdSolve 三个函数
+// 固定种子方便复现，直接运行本文件或在自己的 solve 内调用 stress
+string generate(mt19937& rng){
     ostringstream out;
-    int n = getInt(5, 10);
-    out << n << '\n';
-    for (int i = 1; i <= n; i++) {
-        out << getInt(1, 10) << (i == n ? '\n' : ' ');
-    }
-    return out.str();
+    int n = uniform_int_distribution<int>(1,15)(rng);
+    out<<n<<'\n';
+    for(int i=0;i<n;i++) out<<uniform_int_distribution<int>(-8,8)(rng)<<" ";
+    return out.str()+"\n";
 }
 
-// 2. 暴力代码（原 暴力代码.cpp，原先生成 1.ans）
-//    当前保留原占位逻辑：原样输出每个数；请替换为真正的暴力解法
-string brute(const string& input) {
+string brute(const string& input){
     istringstream in(input);
-    ostringstream out;
     int n;
-    if (!(in >> n)) return "";
-    int x;
-    for (int i = 0; i < n && (in >> x); i++) {
-        out << x << '\n';
+    in>>n;
+    vector<int> a(n);
+    ll ans = 0;
+    for(int i=0;i<n;i++){
+        in>>a[i];
+        for(int j=0;j<i;j++) ans += a[j]>a[i];
     }
-    return out.str();
+    return to_string(ans);
 }
 
-// 3. 预期的标准代码（原 预期的标准代码.cpp，原先生成 1.out）
-//    当前保留原占位逻辑：与暴力一致；请替换为待测试的正解
-string stdSolve(const string& input) {
+// 用树状数组统计之前大于当前值的个数，O(n log n)
+string stdSolve(const string& input){
     istringstream in(input);
-    ostringstream out;
     int n;
-    if (!(in >> n)) return "";
-    int x;
-    for (int i = 0; i < n && (in >> x); i++) {
-        out << x << '\n';
+    in>>n;
+    vector<int> a(n),tree(n+1);
+    for(int& x:a) in>>x;
+    auto b = a;
+    sort(b.begin(),b.end());
+    ll ans = 0;
+    for(int i=0;i<n;i++){
+        int p = lower_bound(b.begin(),b.end(),a[i])-b.begin()+1;
+        ans += i;
+        for(int j=p;j;j-=j&-j) ans -= tree[j];
+        for(int j=p;j<=n;j+=j&-j) tree[j]++;
     }
-    return out.str();
+    return to_string(ans);
 }
 
-// 规范化输出：去掉每行行尾空白和末尾空行，避免因换行符/空格差异误判 WA
+// 忽略行末空格及末尾空行
 string normalize(const string& s) {
     vector<string> lines;
     istringstream iss(s);
@@ -72,28 +61,30 @@ string normalize(const string& s) {
     return out.str();
 }
 
-// 4. 检查代码（原 检查代码.cpp）
-int main() {
-    const int maxTests = 100; // 对拍轮数，可改成 while (true) 无限对拍直到 WA
-    for (int t = 1; t <= maxTests; t++) {
-        string input = generate();
-        string expected = brute(input);
-        string got = stdSolve(input);
-
-        if (normalize(expected) != normalize(got)) {
-            // 保存出错数据，方便复现和调试
-            ofstream fout("1.in");
-            fout << input;
-            fout.close();
-
-            cout << "WA! on test " << t << " (bad case saved to 1.in)\n";
-            cout << "----- Input -----\n" << input;
-            cout << "----- Expected (brute) -----\n" << expected;
-            cout << "----- Got (std) -----\n" << got;
-            return 0;
-        }
-        cout << "AC on test " << t << '\n';
+// file 非空时将首次出错的输入写入该路径，会覆盖同名文件
+bool stress(int rounds=100,unsigned seed=42,const string& file=""){
+    mt19937 rng(seed);
+    for(int i=1;i<=rounds;i++){
+        string input = generate(rng);
+        auto expected = brute(input),got = stdSolve(input);
+        if(normalize(expected)==normalize(got)) continue;
+        cerr<<"WA seed="<<seed<<" test="<<i<<"\n"<<input;
+        cerr<<"expected: "<<expected<<"\ngot: "<<got<<"\n";
+        if(!file.empty() && !(ofstream(file)<<input)) cerr<<"保存失败\n";
+        return false;
     }
-    cout << "All " << maxTests << " tests passed!\n";
+    return true;
+}
+
+#ifndef STRESS_NO_MAIN
+int main(){
+    if(!stress(100,42,"1.in")) return 1;
+    cout<<"All tests passed!\n";
     return 0;
 }
+#endif
+
+// 使用示例（放在 solve 里）
+// // 复制到已有程序时在文件顶部定义 STRESS_NO_MAIN，避免重复 main
+// bool ok = stress(1000,42);
+// assert(ok);

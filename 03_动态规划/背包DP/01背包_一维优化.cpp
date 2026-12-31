@@ -1,19 +1,16 @@
-#include<bits/stdc++.h>
+#include <bits/stdc++.h>
 using namespace std;
-vector<int> to_b(vector<int> w,vector<int> v,int W){
-    int N = w.size();
-    vector<int> b(W+1,0);
-    for(int i=0;i<N;i++){
-        for(int j=W;j>=w[i];j--) b[j] = max(b[j],b[j-w[i]]+v[i]);
-    }
-    return b;
+using ll = long long;
+
+// 第 i 件重量 w[i]>=0，价值 v[i]，每件最多选一次。容量 W>=0
+// 返回容量不超过 W 的最大价值，可不选。时间 O(nW)，空间 O(W)
+ll zero_one_pack(const vector<int>& w,const vector<ll>& v,int W){
+    vector<ll> dp(W+1);
+    for(int i=0;i<(int)w.size();i++)
+        for(int j=W;j>=w[i];j--)
+            dp[j] = max(dp[j],dp[j-w[i]]+v[i]);
+    return dp[W];
 }
-//背包板子
-int main(){
-    int N,W;cin>>N>>W;
-    vector<int> w(N),v(N);
-    for(int i=0;i<N;i++)cin>>w[i]>>v[i];
-    vector<int> b = to_b(w,v,W);
-    cout<<b.back()<<endl;
-    return 0;
-}
+
+// 使用示例（放在 solve 里）
+// assert(zero_one_pack({2,3},{3,4},4)==4);

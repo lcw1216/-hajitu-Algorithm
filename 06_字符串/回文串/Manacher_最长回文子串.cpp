@@ -1,49 +1,30 @@
-#include<bits/stdc++.h>
+#include <bits/stdc++.h>
 using namespace std;
-//求最长回文子串O(n)马拉车算法
-string preprocess(const string &s){
-    string t = "^.";
-    for(auto c : s){
-        t.push_back(c);
-        t.push_back('.');
-    }
-    t.push_back('$');
-    return t;
-}
-vector<int> manacher(const string &s){
-    string t = preprocess(s);
-    int n = t.size();
-    int mid = -1, mr = 0;
-    vector<int> p(n);
-    for(int i = 0; i < n; i++){
-        if(i < mr) p[i] = min(p[2 * mid - i], mr - i);
-        else p[i] = 1;
-        while(t[i - p[i]] == t[i + p[i]]) p[i]++;
-        if(i + p[i] > mr){
+using ll = long long;
+
+// 下标从 0 开始。变换后字符 s[i] 在 2*i+1，偶数位置是字符间隙
+// p[i] 直接表示以该位置为中心的最长回文在原串中的长度，O(n)
+vector<int> manacher(const string& s){
+    int n = 2*s.size()+1;
+    vector<int> t(n,-1),p(n);
+    for(int i=0;i<(int)s.size();i++) t[2*i+1] = (unsigned char)s[i];
+    int mid = 0,r = 0;
+    for(int i=0;i<n;i++){
+        if(i<r) p[i] = min(p[2*mid-i],r-i);
+        while(i-p[i]>0 && i+p[i]+1<n && t[i-p[i]-1]==t[i+p[i]+1]) p[i]++;
+        if(i+p[i]>r){
             mid = i;
-            mr = i + p[i];
+            r = i+p[i];
         }
     }
     return p;
 }
-//最长回文子串长度
-int longestPalindrome(const string &s){
-    vector<int> p = manacher(s);
-    return *max_element(p.begin(), p.end()) - 1;
+
+int longestPalindrome(const string& s){
+    auto p = manacher(s);
+    return *max_element(p.begin(),p.end());
 }
-void solve(){
-    string s;
-    cin >> s;
-    cout << longestPalindrome(s) << endl;
-}
-int main(){
-    ios::sync_with_stdio(false);
-    cin.tie(0);
-    cout.tie(0);
-    int t = 1;
-    //cin >> t;
-    while (t--){
-        solve();
-    }
-    return 0;
-}
+
+// 使用示例（放在 solve 里）
+// assert(longestPalindrome("abba")==4);
+// assert(longestPalindrome("^.$.^")==5 && longestPalindrome("")==0);

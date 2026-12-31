@@ -1,22 +1,24 @@
 #include <bits/stdc++.h>
 using namespace std;
+using ll = long long;
 
-// 按题目修改 check；在搜索范围内应满足先 false 后 true
-bool check(int x) {
-    return x <= 42;
-}
-
-// 返回 [l, r] 内最后一个满足 check 的整数，无解时返回 -1
-int bins(int l, int r) {
-    int ans = -1;
-    while (l <= r) {
-        int mid = l + (r - l) / 2;
-        if (check(mid)) {
+// 在整数闭区间 [l,r] 找最后一个满足 check 的位置，条件必须先真后假
+// 无解返回 nullopt，允许答案为负数。O(log(区间长度+1))
+template<class F>
+optional<int> bins(int l,int r,F check){
+    ll lo = l,hi = r;
+    optional<int> ans;
+    while(lo<=hi){
+        int mid = lo+(hi-lo)/2;
+        if(check(mid)){
             ans = mid;
-            l = mid + 1;
-        } else {
-            r = mid - 1;
-        }
+            lo = (ll)mid+1;
+        }else hi = (ll)mid-1;
     }
     return ans;
 }
+
+// 使用示例（放在 solve 里）
+// auto pos = bins(-10,100,[](int x){return x<=42;});
+// assert(pos && *pos==42);
+// assert(!bins(1,5,[](int x){return x<0;}));

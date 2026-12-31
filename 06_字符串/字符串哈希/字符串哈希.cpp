@@ -1,26 +1,18 @@
-#include<bits/stdc++.h>
+#include <bits/stdc++.h>
 using namespace std;
-// 如果两字符串相等，返回true
-
-constexpr int M = 1e9 + 7;
-constexpr int B = 233;
-
 using ll = long long;
 
-int get_hash(const string& s) {
-  int res = 0;
-  for (int i = 0; i < s.size(); ++i) {
-    res = ((ll)res * B + s[i]) % M;
-  }
-  return res;
+// 整串多项式哈希，时间 O(n)，空间 O(1)，按无符号字节编码
+int get_hash(const string& s){
+    ll h = 0;
+    for(unsigned char c:s) h = (h*131071+c+1)%1000000007;
+    return h;
 }
 
-bool cmp(const string& s, const string& t) {
-  return get_hash(s) == get_hash(t);
+// 哈希相同仍可能碰撞，最后核对原串。仅比较两串可直接用 ==
+bool cmp(const string& s,const string& t){
+    return s.size()==t.size() && get_hash(s)==get_hash(t) && s==t;
 }
-int main(){
-    string s1,s2;cin>>s1>>s2;
-    if(cmp(s1,s2))cout<<"Yes"<<endl;
-    else cout<<"No"<<endl;
-    return 0;
-}
+
+// 使用示例（放在 solve 里）
+// assert(cmp("abc","abc") && !cmp("ab","ba"));

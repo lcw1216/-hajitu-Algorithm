@@ -1,95 +1,74 @@
 #include <bits/stdc++.h>
 using namespace std;
-const int N = 200000 + 10;
-const int CNT = 36;
-int trie[N][CNT];
-int pass[N], endd[N];// pass: 当前记住的句子经过该节点的数量, endd: 该节点是否为某个记住句子的结尾
-int cnt;
-inline int get_path(char c) {
-    if (c >= 'a' && c <= 'z') return c - 'a';
-    return c - '0' + 26;         // 数字映射到 26 ~ 35
-}
-void build(){
-    for(int i = 1; i <= cnt; i++){
-        fill(trie[i], trie[i] + CNT, 0);
-        pass[i] = 0;
-        endd[i] = 0;
+using ll = long long;
+
+// 支持小写字母和数字。每次操作 O(串长)，节点动态开辟，删除后保留路径
+struct Trie{
+    struct Node{
+        int next[36] = {},pass = 0,cnt = 0;
+    };
+    vector<Node> t = {{}};
+    int id(char c) const{
+        if(c>='a' && c<='z') return c-'a';
+        if(c>='0' && c<='9') return c-'0'+26;
+        throw invalid_argument("Trie: a-z, 0-9");
     }
-    cnt = 1; 
-}
-// 判断一个句子当前是否被记住
-bool exists(string str){
-    int head = 1;
-    for(char c : str){
-        int p = get_path(c);
-        if(trie[head][p] == 0) 
-            return false;
-        head = trie[head][p];
+    int find(const string& s) const{
+        int u = 0;
+        for(char c:s){
+            u = t[u].next[id(c)];
+            if(!u) return -1;
+        }
+        return u;
     }
-    return endd[head] > 0;
-}
-// 插入一个新的句子
-void insert(string str){
-    int head = 1;
-    pass[head]++;
-    for(char c : str){
-        int p = get_path(c);
-        if(trie[head][p] == 0)
-            trie[head][p] = ++cnt;
-        head = trie[head][p];
-        pass[head]++;
+    bool exists(const string& s) const{
+        int u = find(s);
+        return u>=0 && t[u].cnt>0;
     }
-    endd[head] = 1;
-}
-// 删除一个当前记住的句子
-void erase(string str){
-    int head = 1;
-    pass[head]--;
-    for(char c : str){
-        int p = get_path(c);
-        int nxt = trie[head][p];
-        pass[nxt]--;
-        head = nxt;
-    }
-    endd[head] = 0; // 不再记住
-}
-// 查询当前记住的句子中以 prefix 为前缀的句子数量
-int prefix_num(string prefix){
-    int head = 1;
-    for(char c : prefix){
-        int p = get_path(c);
-        if(trie[head][p] == 0) 
-            return 0;
-        head = trie[head][p];
-    }
-    return pass[head];
-}
-int main() {
-    ios::sync_with_stdio(0); cin.tie(0); cout.tie(0);
-    int n; cin >> n;
-    build();
-    unordered_map<string, int> mp; // 当前记住的每个句子的出现次数
-    mp.reserve(n * 2);
-    while(n--){
-        int op; string str; cin >> op >> str;
-        if(op == 1) {
-            if(!exists(str)){
-                insert(str);
-                mp[str] = 1;  // 重新记忆，计数从1开始
-            } 
-            else
-                mp[str]++; // 已经记住，累加
-            cout << mp[str] << endl;
-        } 
-        else if(op == 2)
-            cout << (prefix_num(str) > 0 ? "YES" : "NO") << endl;
-        else{
-            if(exists(str)){
-                erase(str);
-                mp.erase(str); // 忘记该句及其出现次数
+    // 返回这个串自上次删除以来的插入次数，重复插入只算一种
+    int insert(const string& s){
+        int u = 0;
+        for(char c:s){
+            int j = id(c);
+            if(!t[u].next[j]){
+                t[u].next[j] = t.size();
+                t.emplace_back();
+            }
+            u = t[u].next[j];
+        }
+        if(++t[u].cnt==1){
+            int v = 0;
+            t[v].pass++;
+            for(char c:s){
+                v = t[v].next[id(c)];
+                t[v].pass++;
             }
         }
+        return t[u].cnt;
     }
+    // 删除整个串及出现次数，不存在时返回 false
+    bool erase(const string& s){
+        if(!exists(s)) return false;
+        int u = 0;
+        t[u].pass--;
+        for(char c:s){
+            u = t[u].next[id(c)];
+            t[u].pass--;
+        }
+        t[u].cnt = 0;
+        return true;
+    }
+    int prefix_num(const string& s) const{
+        int u = find(s);
+        return u<0 ? 0 : t[u].pass;
+    }
+};
 
-    return 0;
-}
+// 使用示例（放在 solve 里）
+// Trie t;
+// t.insert("a1");
+// int times = t.insert("a1");
+// t.insert("abc");
+// assert(times==2 && t.prefix_num("a")==2);
+// t.erase("a1");
+// assert(!t.exists("a1") && t.prefix_num("a")==1);

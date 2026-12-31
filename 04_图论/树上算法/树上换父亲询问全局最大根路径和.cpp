@@ -2,108 +2,47 @@
 using namespace std;
 using ll = long long;
 
-const int N = 2e5 + 5;
-
-ll rnk[N];
-ll a[N], sum[N];
-int p[N];
-vector<int> e[N];
-
-struct SegT {
-    ll mx[N*4];
-    ll tag[N*4];
-
-    void up(int i) {
-        mx[i] = max(mx[i*2], mx[i*2+1]);
-    }
-
-    void lazy(int i,ll v) {
-        tag[i] += v;
-        mx[i] += v;
-    }
-    void down(int i) {
-        if (tag[i]) {
-            lazy(i*2,tag[i]);
-            lazy(i*2+1,tag[i]);
-            tag[i] = 0;
+// fa 和 w 从 1 开始，根为 1，fa[1]=0。每次独立地把 y 挂到 x 下方
+// 返回从根到任意点的最大点权和，含起终点。不能移动根，x 必须在 y 子树外
+// DFS 序中子树连续，预处理子树内最大值和区间外最大值，建表 O(n)，查询 O(1)
+struct MoveTree{
+    vector<int> fa,L,R;
+    vector<ll> sum,mx,pre,suf;
+    MoveTree(const vector<int>& parent,const vector<ll>& w):fa(parent){
+        int n = fa.size()-1;
+        vector<vector<int>> child(n+1);
+        for(int i=2;i<=n;i++) child[fa[i]].push_back(i);
+        L.resize(n+1);
+        R.resize(n+1);
+        sum.resize(n+1);
+        mx.resize(n+1);
+        pre.assign(n+2,LLONG_MIN);
+        suf = pre;
+        vector<int> st = {1},ord(n+1);
+        for(int i=1;i<=n;i++){
+            int u = st.back();
+            st.pop_back();
+            ord[i] = u;
+            L[u] = R[u] = i;
+            mx[u] = sum[u] = sum[fa[u]]+w[u];
+            pre[i] = max(pre[i-1],sum[u]);
+            for(int v:child[u]) st.push_back(v);
+        }
+        for(int i=n;i>=1;i--){
+            int u = ord[i],p = fa[u];
+            suf[i] = max(suf[i+1],sum[u]);
+            R[p] = max(R[p],R[u]);
+            mx[p] = max(mx[p],mx[u]);
         }
     }
-    void build(int i,int l,int r) {
-        if (l == r) {
-            mx[i] = rnk[l];
-        } else {
-            int mid = (l + r) / 2;
-            build(i*2,l,mid);
-            build(i*2+1,mid+1,r);
-            up(i);
-        }
+    ll query(int y,int x) const{
+        assert(y!=1 && (L[x]<L[y] || L[x]>R[y]));
+        ll inside = mx[y]-sum[fa[y]]+sum[x];
+        return max({inside,pre[L[y]-1],suf[R[y]+1]});
     }
-    void add(int i,int l,int r,int jl,int jr,ll v) {
-        if (jl <=l && r <= jr) {
-            lazy(i,v);
-        } else {
-            int mid = (l + r) / 2;
-            down(i);
-            if (jl <= mid) add(i*2,l,mid,jl,jr,v);
-            if (jr > mid) add(i*2+1,mid+1,r,jl,jr,v);
-            up(i);
-        }
-    }
-    ll query(int i,int l,int r,int jl,int jr) {
-        if (jl <= l && r<= jr) {
-            return mx[i];
-        } else {
-            ll res = -1e18;
-            int mid = (l + r) / 2;
-            down(i);
-            if (jl <= mid) res = max(res, query(i*2,l,mid,jl,jr));
-            if (jr > mid)res = max(res, query(i*2+1,mid+1,r,jl,jr));
-            up(i);
-            return res;
-        }
-    }
-}T;
+};
 
-int n, dfncnt;
-int L[N];
-int R[N];
-
-void dfs(int u) {
-    L[u] = ++dfncnt;
-    sum[u] += a[u];
-    rnk[dfncnt] = sum[u];
-    for (auto v: e[u]) {
-        sum[v] = sum[u];
-        dfs(v);
-    }
-    R[u] = dfncnt;
-}
-
-void solve() {
-    int q;
-    cin >> n >> q;
-    for (int i = 1; i <= n; i++) cin >> a[i];
-    for (int i = 2; i <= n; i++) {
-        cin >> p[i];
-        e[p[i]].push_back(i);
-    }
-    dfs(1);
-    T.build(1,1,n);
-    for (int i= 1; i <= q; i++) {
-        int x, y;
-        cin >> y >> x;
-        int z = p[y];
-        ll delta = sum[x]-sum[z];
-        T.add(1,1,dfncnt,L[y],R[y],delta);
-        cout << T.query(1,1,dfncnt,1,dfncnt) << "\n";
-        T.add(1,1,dfncnt,L[y],R[y],-delta);
-    }
-}
-
-int main() {
-    ios::sync_with_stdio(0); cin.tie(0); cout.tie(0);
-    int T = 1;
-    // cin >> T;
-    while (T--) solve();    
-}
-// 64 位输出请用 printf("%lld")
+// 使用示例（放在 solve 里）
+// MoveTree t({0,0,1,1},{0,1,2,3});
+// assert(t.query(2,3)==6);
+// assert(t.query(2,1)==4); // 上次移动不保留

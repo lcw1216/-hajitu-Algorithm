@@ -1,6 +1,9 @@
-// 模板来源 https://leetcode.cn/circle/discuss/mOr1u6/
-#include<bits/stdc++.h>
+#include <bits/stdc++.h>
 using namespace std;
+using ll = long long;
+
+// 模板来源 https://leetcode.cn/circle/discuss/mOr1u6/
+// 下标从 0 开始，当前配置为区间加、区间求和，推荐 T 和 F 均用 ll
 template<typename T, typename F>
 class LazySegmentTree {
     // 注：也可以去掉 template<typename T, typename F>，改在这里定义 T 和 F
@@ -32,7 +35,7 @@ class LazySegmentTree {
     void apply(int node, int l, int r, F todo) {
         Node& cur = tree[node];
         // 计算 tree[node] 区间的整体变化
-        cur.val += todo * (r - l + 1); // **根据题目修改**
+        cur.val += T(todo) * (r - l + 1); // **根据题目修改**
         cur.todo = merge_todo(todo, cur.todo);
     }
 
@@ -108,8 +111,8 @@ public:
     LazySegmentTree(int n, T init_val = 0) : LazySegmentTree(vector<T>(n, init_val)) {}
 
     // 线段树维护数组 a
-    LazySegmentTree(const vector<T>& a) : n(a.size()), tree(2 << bit_width(a.size() - 1)) {
-        build(a, 1, 0, n - 1);
+    LazySegmentTree(const vector<T>& a) : n(a.size()), tree(4*a.size()+1) {
+        if(n) build(a, 1, 0, n - 1);
     }
 
     // 用 f 更新 [ql, qr] 中的每个 a[i]
@@ -127,16 +130,8 @@ public:
     }
 };
 
-int main() {
-    LazySegmentTree<long long, long long> t(8); // 默认值为 0
-    t.update(3, 5, 100);
-    t.update(4, 6, 10);
-    cout << t.query(0, 7) << endl;
-
-    vector<long long> nums = {3, 1, 4, 1, 5, 9, 2, 6};
-    LazySegmentTree<long long, long long> t2(nums);
-    t2.update(3, 5, 1);
-    t2.update(4, 6, 1);
-    cout << t2.query(0, 7) << endl;
-    return 0;
-}
+// 使用示例（放在 solve 里）
+// LazySegmentTree<ll,ll> t(8);
+// t.update(3,5,100);
+// t.update(4,6,10);
+// assert(t.query(0,7)==330);

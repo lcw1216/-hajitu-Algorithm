@@ -1,24 +1,27 @@
-#include<bits/stdc++.h>
+#include <bits/stdc++.h>
 using namespace std;
-//结构体自定义
-struct Node{
-    int x,y;
-};
-struct cmp{
-    bool operator()(const Node &a, const Node &b) const{
-        return a.y < b.y;
+using ll = long long;
+
+// 堆顶 O(1)，插入和弹出 O(log n)，访问堆顶前先判空
+using MaxHeap = priority_queue<ll>;
+using MinHeap = priority_queue<ll,vector<ll>,greater<ll>>;
+
+struct Node{int x,y;};
+struct Cmp{
+    // 优先取 y 大的，y 相同取 x 小的
+    bool operator()(const Node& a,const Node& b) const{
+        return a.y==b.y ? a.x>b.x : a.y<b.y;
     }
 };
-int main(){
-    priority_queue<int>bpq;//最大堆，每次入队自动将最大值放在队头
-    priority_queue<int,vector<int>,greater<int>> mpq;//最小堆，和最大堆相反
-    priority_queue<Node, vector<Node>, cmp> pq;
-    for(int i=1;i<=10;i++){
-        bpq.push(i);
-        mpq.push(i);
-    }
-    while(!bpq.empty()){cout<<bpq.top()<<' ';bpq.pop();}
-    cout<<endl;
-    while(!mpq.empty()){cout<<mpq.top()<<' ';mpq.pop();}
-    return 0;
-}
+using NodeHeap = priority_queue<Node,vector<Node>,Cmp>;
+
+// 使用示例（放在 solve 里）
+// MaxHeap mx;
+// MinHeap mn;
+// for(int x:{3,1,2}){mx.push(x); mn.push(x);}
+// assert(mx.top()==3 && mn.top()==1);
+// NodeHeap q;
+// q.push({2,9});
+// q.push({1,9});
+// assert(q.top().x==1);
+// q.pop();

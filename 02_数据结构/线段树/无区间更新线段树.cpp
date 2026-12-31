@@ -1,10 +1,9 @@
-// 模板来源 https://leetcode.cn/circle/discuss/mOr1u6/
-// 线段树有两个下标，一个是线段树节点的下标，另一个是线段树维护的区间的下标
-// 节点的下标：从 1 开始，如果你想改成从 0 开始，需要把左右儿子下标分别改成 node*2+1 和 node*2+2
-// 区间的下标：从 0 开始
-#include<bits/stdc++.h>
+#include <bits/stdc++.h>
 using namespace std;
+using ll = long long;
 
+// 模板来源 https://leetcode.cn/circle/discuss/mOr1u6/
+// 0 起闭区间最大值，update(i,x) 将 a[i] 更新为 max(a[i],x)
 template<typename T>
 class SegmentTree {
     // 注：也可以去掉 template<typename T>，改在这里定义 T
@@ -73,8 +72,8 @@ public:
     SegmentTree(int n, T init_val) : SegmentTree(vector<T>(n, init_val)) {}
 
     // 线段树维护数组 a
-    SegmentTree(const vector<T>& a) : n(a.size()), tree(2 << bit_width(a.size() - 1)) {
-        build(a, 1, 0, n - 1);
+    SegmentTree(const vector<T>& a) : n(a.size()), tree(4*a.size()+1) {
+        if(n) build(a, 1, 0, n - 1);
     }
 
     // 更新 a[i] 为 merge_val(a[i], val)
@@ -96,14 +95,8 @@ public:
     }
 };
 
-int main() {
-    SegmentTree t(8, 0LL); // 如果这里写 0LL，那么 SegmentTree 存储的就是 long long 数据
-    t.update(0, 1LL << 60);
-    cout << t.query(0, 7) << endl;
-
-    vector<int> nums = {3, 1, 4, 1, 5, 9, 2, 6};
-    // 注意：如果要让 SegmentTree 存储 long long 数据，需要传入 vector<long long>
-    SegmentTree t2(nums); // 这里 SegmentTree 存储的是 int 数据
-    cout << t2.query(0, 7) << endl;
-    return 0;
-}
+// 使用示例（放在 solve 里）
+// SegmentTree<ll> t(vector<ll>{3,1,4});
+// t.update(1,8);
+// t.update(1,2);
+// assert(t.get(1)==8 && t.query(0,2)==8);

@@ -1,36 +1,26 @@
-#include<bits/stdc++.h>
+#include <bits/stdc++.h>
 using namespace std;
-typedef long long ll;
-//将一个整数列表分为两个集合使这两个集合的异或和的和最大，输出最大得分
-vector<ll> b(61,0);
-void insert(ll x){
-    for(ll i=60;i>=0;i--){
-        if(((x >> i)&1)==0)continue;
-        if(b[i]==0){b[i]=x;return ;}
-        x^=b[i];
-    }
-}
-ll to_res(ll n,vector<ll> a){
-    fill(b.begin(),b.end(),0);
-    ll tol = 0;
-    for(ll i=0;i<n;i++)tol^=a[i];
-    ll mask = ((1LL << (60 + 1)) - 1)^tol;
-    for(ll i=0;i<n;i++)insert(a[i] & mask);
-    ll mx = 0;
-    for(ll i=60;i>=0;i--){
-        if((mx^b[i])>mx)mx^=b[i];
-    }
-    return tol+mx*2;
+using ll = long long;
 
-}
-int main(){
-    ll T;cin>>T;
-    while(T--){
-        ll n;cin>>n;
-        vector<ll> a(n);
-        for(ll i=0;i<n;i++)cin>>a[i];
-        ll ans = to_res(n,a);
-        cout<<ans<<endl;
+// 非负 ll 分成两组，允许空组，求两组异或和相加的最大值，O(63n)
+// 总异或为 1 的位贡献固定，其余位由两组共同贡献两次
+unsigned long long max_xor_sum(const vector<ll>& a){
+    ll total = 0,b[63] = {};
+    for(ll x:a) total ^= x;
+    for(ll x:a){
+        x &= ~total;
+        for(int i=62;i>=0;i--) if(x>>i&1){
+            if(!b[i]){
+                b[i] = x;
+                break;
+            }
+            x ^= b[i];
+        }
     }
-    return 0;
+    ll best = 0;
+    for(int i=62;i>=0;i--) best = max(best,best^b[i]);
+    return total+2ULL*best;
 }
+
+// 使用示例（放在 solve 里）
+// assert(max_xor_sum({1,2,3})==6);

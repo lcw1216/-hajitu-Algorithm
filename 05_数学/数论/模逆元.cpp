@@ -1,26 +1,22 @@
-#include<bits/stdc++.h>
+#include <bits/stdc++.h>
 using namespace std;
-typedef long long ll;
-const int mod = 1e9+7;//注意！！！使用题目给的模逆元
-//通过费马小定理计算模逆元（需要
-//原理 a作为除数，模逆元等于a^(mod-2)%mod
-//理由 计算 a 的 (mod-1) 次方，然后除以 mod，得到的余数一定等于 1。所以a的mod-2次方就是a作为除数的时的模逆元
-ll fp(ll a,ll b,ll mod) {
-    ll res = 1;
-    while (b>0) {
-        if (b%2==1) res=res*a%mod;   
-        a=a*a%mod;                  
-        b/=2;                    
+using ll = long long;
+
+// 费马小定理，要求 p 为质数。a 是 p 的倍数时无逆元，返回 -1，O(log p)
+// 合数模请用扩展欧几里得模板
+ll prime_inv(ll a,ll p=1000000007){
+    a %= p;
+    if(!a) return -1;
+    if(a<0) a += p;
+    ll ans = 1;
+    for(ll k=p-2;k;k>>=1){
+        if(k&1) ans = (__int128)ans*a%p;
+        a = (__int128)a*a%p;
     }
-    return res;
+    return ans;
 }
-int main(){
-    ll a,b;
-    cin>>a>>b;
-    //b作为除数
-    ll invb = fp(b,mod-2,mod);// invb就是模逆元
-    //模逆元使用方法
-    //(A / B) % MOD = (A % MOD) * inv(B) % MOD
-    ll ans = (a%mod)*(invb)%mod;
-    return 0;
-}
+
+// 使用示例（放在 solve 里）
+// ll inv = prime_inv(3,7);
+// assert(inv==5 && 2*inv%7==3); // 模 7 下的 2/3
+// assert(prime_inv(7,7)==-1);

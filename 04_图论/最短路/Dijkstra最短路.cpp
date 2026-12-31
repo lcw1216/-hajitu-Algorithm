@@ -1,53 +1,30 @@
 #include <bits/stdc++.h>
 using namespace std;
 using ll = long long;
-int n,m,q;
-vector<vector<pair<int,int>>> gp;
-vector<int> dis;
-void dij(){
-    dis.assign(n+1,INT_MAX);
-    dis[1] = 0;
-    priority_queue<pair<int,int>,vector<pair<int,int>>,greater<>> que;
-    que.emplace(0,1);
-    while(!que.empty()){
-        auto [d,x] = que.top();que.pop();
-        if(dis[x]==d){
-            for(const auto& [y,v]:gp[x]){
-                int newdis = d+v;
-                if(newdis<dis[y]){
-                    dis[y] = newdis;
-                    que.emplace(newdis,y);
-                }
-            }
+
+// 点编号 1..n，g[u] 存 {终点,非负边权}。返回 s 到各点的距离
+// 不可达为 LLONG_MAX，要求有限最短距离严格小于该值。O(n+m log(m+1))
+vector<ll> dijkstra(const vector<vector<pair<int,ll>>>& g,int s=1){
+    vector<ll> d(g.size(),LLONG_MAX);
+    priority_queue<pair<ll,int>,vector<pair<ll,int>>,greater<>> q;
+    d[s] = 0;
+    q.push({0,s});
+    while(!q.empty()){
+        auto [du,u] = q.top();
+        q.pop();
+        if(du!=d[u]) continue;
+        for(auto [v,w]:g[u]){
+            if(w>=d[v]-du) continue; // 先作差比较，避免 du+w 溢出
+            d[v] = du+w;
+            q.push({d[v],v});
         }
     }
+    return d;
 }
-void solve(){
-    cin>>n>>m>>q;
-    gp.resize(n+1);
-    while(m--){
-        int u,v,w;
-        cin>>u>>v>>w;
-        gp[u].push_back({v,w});
-        gp[v].push_back({u,w});
-    }
-    dij();
-    ll res = 0;
-    while(q--){
-        int a;cin>>a;
-        res=dis[a];
-        cout<<res<<endl;
-    }
-    
-}
-int main(){
-    ios::sync_with_stdio(false);
-    cin.tie(0);
-    cout.tie(0);
-    int t = 1;
-    //cin >> t;
-    while (t--){
-        solve();
-    }
-    return 0;
-}
+
+// 使用示例（放在 solve 里）
+// vector<vector<pair<int,ll>>> g(5);
+// g[1].push_back({2,2000000000});
+// g[2].push_back({3,2000000000});
+// auto d = dijkstra(g);
+// assert(d[3]==4000000000LL && d[4]==LLONG_MAX);

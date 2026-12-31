@@ -1,24 +1,17 @@
 #include <bits/stdc++.h>
 using namespace std;
 using ll = long long;
-int g(int n){return n^(n>>1);}
-int rev_g(int g) {
-  int n = 0;
-  for (; g; g >>= 1) n ^= g;
-  return n;
+
+// 无符号 64 位格雷码，相邻编号的编码恰好差一位
+using ull = unsigned long long;
+ull g(ull n){return n^(n>>1);}
+
+// 从高位向低位做前缀异或，还原原编号，最多循环 64 次
+ull rev_g(ull code){
+    ull n = 0;
+    for(;code;code>>=1) n ^= code;
+    return n;
 }
-void solve(){
-    int n;cin>>n;
-    for(int i=0;i<n;i++)cout<<rev_g(g(i))<<endl;
-}
-int main(){
-    ios::sync_with_stdio(false);
-    cin.tie(0);
-    cout.tie(0);
-    int t = 1;
-    //cin >> t;
-    while (t--){
-        solve();
-    }
-    return 0;
-}
+
+// 使用示例（放在 solve 里）
+// assert(g(5)==7 && rev_g(7)==5);

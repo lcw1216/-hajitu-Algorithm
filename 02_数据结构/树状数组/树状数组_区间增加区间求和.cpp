@@ -1,47 +1,34 @@
-//一维树状数组板子
-#include<bits/stdc++.h>
+#include <bits/stdc++.h>
 using namespace std;
-const int MAXN = 1e6+7;
-int t1[MAXN], t2[MAXN], n;
+using ll = long long;
 
-int lowbit(int x) { return x & (-x); }
+// 初始全零，1..n 闭区间加和求和，均为 O(log n)。中间乘积需在 ll 内
+struct RangeBIT{
+    int n;
+    vector<ll> a,b;
+    RangeBIT(int n):n(n),a(n+1),b(n+1){}
+    // 维护差分 d[i] 及 (i-1)*d[i]
+    void change(int i,ll x){
+        assert(i>0);
+        for(int j=i;j<=n;j+=j&-j){
+            a[j] += x;
+            b[j] += x*(i-1);
+        }
+    }
+    void add(int l,int r,ll x){
+        change(l,x);
+        if(r<n) change(r+1,-x);
+    }
+    ll pre(int i) const{
+        ll sum = 0;
+        for(int j=i;j;j-=j&-j) sum += a[j]*i-b[j];
+        return sum;
+    }
+    ll query(int l,int r) const{return pre(r)-pre(l-1);}
+};
 
-void add(int k, int v) {
-  int v1 = k * v;
-  while (k <= n) {
-    t1[k] += v, t2[k] += v1;
-    k += lowbit(k);
-  }
-}
-
-int getsum(int *t, int k) {
-  int ret = 0;
-  while (k) {
-    ret += t[k];
-    k -= lowbit(k);
-  }
-  return ret;
-}
-
-void add1(int l, int r, int v) {
-  add(l, v), add(r + 1, -v);  
-}
-
-long long getsum1(int l, int r) {
-  return (r + 1ll) * getsum(t1, r) - 1ll * l * getsum(t1, l - 1) -
-         (getsum(t2, r) - getsum(t2, l - 1));
-}
-int main(){
-    ios::sync_with_stdio(false);
-    cin.tie(nullptr);
-    cin>>n;
-    vector<int> a(n+1);
-    for(int i=1;i<=n;i++)cin>>a[i];
-    memset(t1,0,sizeof(t1));
-    memset(t2,0,sizeof(t2));
-    for(int i=1;i<=n;i++)add1(i,i,a[i]);
-    int l,r,x;cin>>l>>r>>x;
-    add1(l,r,x);
-    long long ans = getsum1(l,r);
-    cout<<ans<<endl;
-}
+// 使用示例（放在 solve 里）
+// RangeBIT t(4);
+// t.add(2,4,3000000000LL);
+// t.add(3,3,-1);
+// assert(t.query(1,3)==5999999999LL);

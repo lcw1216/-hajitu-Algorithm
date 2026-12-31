@@ -1,45 +1,25 @@
 #include <bits/stdc++.h>
 using namespace std;
 using ll = long long;
-void solve(){
-    int n;cin>>n;
-    vector<vector<int>> g(n+1);
-    for(int i=1;i<n;i++){
-        int u,v;cin>>u>>v;
-        g[u].push_back(v);
-        g[v].push_back(u);
-    }
-    if(n==2){cout<<2<<'\n';return ;}
-    vector<int> fa(n+1,0),od;
-    fa[1] = -1;
-    od.push_back(1);
-    for(int i=0;i<(int)od.size();i++){
-        int u = od[i];
-        for(int v:g[u]){
-            if(v==fa[u])continue;
+
+// 无向树 1..n，双向加边。返回 {子树大小,父亲编号}，根的父亲为 0，O(n)
+pair<vector<int>,vector<int>> subtree_size(const vector<vector<int>>& g,int root=1){
+    vector<int> fa(g.size()),sz(g.size(),1),ord = {root};
+    sz[0] = 0;
+    for(int i=0;i<(int)ord.size();i++){
+        int u = ord[i];
+        for(int v:g[u]) if(v!=fa[u]){
             fa[v] = u;
-            od.push_back(v);
+            ord.push_back(v);
         }
     }
-    vector<int> sz(n+1,1);
-    for(int i=(int)od.size()-1;i>0;i--){
-        int v = od[i];
-        sz[fa[v]] += sz[v];
+    for(int i=(int)ord.size()-1;i>0;i--){
+        int u = ord[i];
+        sz[fa[u]] += sz[u];
     }
+    return {sz,fa};
+}
 
-    for(int i=2;i<=n;i++){
-        cout<<i<<' '<<fa[i]<<endl;
-        cout<<sz[i]<<' '<<n-sz[i]<<endl;
-    }
-}
-int main(){
-    ios::sync_with_stdio(false);
-    cin.tie(0);
-    cout.tie(0);
-    int t = 1;
-    cin >> t;
-    while (t--){
-        solve();
-    }
-    return 0;
-}
+// 使用示例（放在 solve 里）
+// auto [sz,fa] = subtree_size({{},{2},{1}});
+// assert(sz[1]==2 && sz[2]==1 && fa[2]==1);

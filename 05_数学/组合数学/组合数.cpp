@@ -1,39 +1,27 @@
 #include <bits/stdc++.h>
 using namespace std;
 using ll = long long;
-const int MOD = 1e9+7;
-const int MAXI = 1e6-2;
-array<int,MAXI+1> fac;
-array<int,MAXI+1> invFac;
-ll n,m;
-//求C上(n-2)下(m-1);
-void init(){
-    invFac[1] = 1;
-    for(int i=2;i<=MAXI;i++)
-        invFac[i] = (ll)(MOD-MOD/i)*invFac[MOD%i]%MOD;
-        fac[0] = 1;
-        invFac[0] = 1;
-        for(int i=1;i<=MAXI;i++){
-            fac[i] = (ll)fac[i-1]*i%MOD;
-            invFac[i] = (ll)invFac[i-1]*invFac[i]%MOD;
+
+// 质数模数 p，要求 0<=n<p。O(n) 预处理，O(1) 查询
+struct Comb{
+    int p;
+    vector<ll> fac,inv;
+    Comb(int n,int p=1000000007):p(p),fac(n+1,1),inv(n+1,1){
+        assert(n<p);
+        for(int i=2;i<=n;i++) inv[i] = (p-p/i)*inv[p%i]%p;
+        for(int i=1;i<=n;i++){
+            fac[i] = fac[i-1]*i%p;
+            inv[i] = inv[i-1]*inv[i]%p;
         }
-}
-ll to_C(ll x,ll y){
-    return (ll)fac[x]*invFac[x-y]%MOD*invFac[y]%MOD;
-}
-void solve(){
-    cin>>n>>m;
-    cout<<to_C(n-2,m-1)<<endl;
-}
-int main(){
-    ios::sync_with_stdio(false);
-    cin.tie(0);
-    cout.tie(0);
-    init();
-    int t = 1;
-    cin >> t;
-    while (t--){
-        solve();
     }
-    return 0;
-}
+    // x 不超过预处理上界，y 越界时组合数为 0
+    ll C(int x,int y) const{
+        if(y<0 || y>x) return 0;
+        assert(x<(int)fac.size());
+        return fac[x]*inv[y]%p*inv[x-y]%p;
+    }
+};
+
+// 使用示例（放在 solve 里）
+// Comb t(100);
+// assert(t.C(6,2)==15 && t.C(0,0)==1 && t.C(2,3)==0);

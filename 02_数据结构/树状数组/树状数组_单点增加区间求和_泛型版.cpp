@@ -1,37 +1,28 @@
 #include <bits/stdc++.h>
 using namespace std;
 using ll = long long;
-template<typename T>
-class BIT {
+
+// 下标 1..n，初值为零。add 单点增加，pre 前缀和，query 闭区间和，O(log n)
+template<class T>
+struct BIT{
     vector<T> tree;
-public:
-    BIT(int n) : tree(n + 1) {}
-
-    void update(int i, T val) {
-        for (; i < tree.size(); i += i & -i) tree[i] += val;
+    BIT(int n):tree(n+1){}
+    void add(int i,T v){
+        assert(i>0);
+        for(;i<(int)tree.size();i+=i&-i) tree[i] += v;
     }
-
-    T pre(int i) const {
-        T res{};
-        for (; i > 0; i &= i - 1) res += tree[i];
-        return res;
+    T pre(int i) const{
+        T sum{};
+        for(;i>0;i-=i&-i) sum += tree[i];
+        return sum;
     }
-    
-    T query(int l, int r) const {
-        if (r < l) return 0;
-        return pre(r) - pre(l - 1);
+    T query(int l,int r) const{
+        return l>r ? T{} : pre(r)-pre(l-1);
     }
+    void update(int i,T v){add(i,v);}
 };
-    const int n = 100000;
-    BIT<long long> bit(n);      // 下标 1..n
-int main(){
-    ios::sync_with_stdio(false);
-    cin.tie(0);
-    cout.tie(0);
-    int i,v,l,r;
-    cin>>i>>v>>l>>r;
-    bit.update(i, v);           // 位置 i 增加 v（单点加）
-    long long s = bit.pre(i);   // 前缀和 a[1]+...+a[i]
-    long long t = bit.query(l, r);  // 区间和 a[l]+...+a[r]，l<=r
-    return 0;
-}
+
+// 使用示例（放在 solve 里）
+// BIT<ll> t(5);
+// t.add(2,10);
+// assert(t.pre(2)==10 && t.query(2,4)==10);

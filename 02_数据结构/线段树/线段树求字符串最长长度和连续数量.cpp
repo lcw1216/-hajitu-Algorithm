@@ -1,5 +1,10 @@
-#include<bits/stdc++.h>
+#include <bits/stdc++.h>
 using namespace std;
+using ll = long long;
+
+// 非空串只含 A、B、C，0 起闭区间，update(l,r,k) 循环移位 k 次（A->B->C->A）
+// query 返回各字符的前缀长、后缀长、连续段数 cnt 和最长段长 mx，A/B/C 对应 0/1/2
+// 建树 O(n)，更新与查询 O(log n)
 struct Nodes{
     int len;
     int pre[3],suf[3],cnt[3],mx[3];
@@ -11,7 +16,7 @@ struct Nodes{
         if(c>=0)pre[c] = suf[c] = cnt[c] = mx[c] = 1;
     }
 };
-class LazySegmentTree {
+class RunTree {
     using T = Nodes;
     using F = int;
     const F TODO_INIT = 0;
@@ -38,7 +43,7 @@ class LazySegmentTree {
        return (a+b)%3;
     }
 
-    void apply(int node, int l, int r, F todo) {
+    void apply(int node, int, int, F todo) {
         T& cur = tree[node].val;
         int npre[3],nsuf[3],ncnt[3],nmx[3];
         for(int i=0;i<3;i++){
@@ -108,15 +113,20 @@ class LazySegmentTree {
     }
 
 public:
+    RunTree(const string& s):n(s.size()),tree(4*n+1){
+        vector<Nodes> a;
+        for(char c:s) a.emplace_back(c-'A');
+        if(n) build(a,1,0,n-1);
+    }
 
-    LazySegmentTree(int n, T init_val = 0) : LazySegmentTree(vector<T>(n, init_val)) {}
+    RunTree(int n, T init_val = 0) : RunTree(vector<T>(n, init_val)) {}
 
-    LazySegmentTree(const vector<T>& a) : n(a.size()), tree(2 << bit_width(a.size() - 1)) {
-        build(a, 1, 0, n - 1);
-    }//c++20
+    RunTree(const vector<T>& a) : n(a.size()), tree(4*a.size()+1) {
+        if(n) build(a, 1, 0, n - 1);
+    }
 
     void update(int ql, int qr, F f) {
-        update(1, 0, n - 1, ql, qr, f);
+        update(1, 0, n - 1, ql, qr, (f%3+3)%3);
     }
 
     T query(int ql, int qr) {
@@ -130,49 +140,9 @@ public:
     }
 };
 
-void solve_cnt(){
-    int n,q;cin>>n>>q;
-    string s;cin>>s;
-    vector<Nodes> a(n);
-    for(int i=0;i<n;i++)a[i] = Nodes(s[i]-'A');
-    LazySegmentTree seg(a);
-    while(q--){
-        int op;cin>>op;
-        if(op==1){
-            int l,r;cin>>l>>r;
-            seg.update(l-1,r-1,1);
-        }else{
-            cout<<seg.to_ans()<<endl;
-        }
-    }
-}
-
-void solve_max(){
-    int n,q;cin>>n>>q;
-    string s;cin>>s;
-    vector<Nodes> a(n);
-    for(int i=0;i<n;i++)a[i] = Nodes(s[i]-'A');
-    LazySegmentTree seg(a);
-    while(q--){
-        int op;cin>>op;
-        if(op==1){
-            int l,r;cin>>l>>r;
-            seg.update(l-1,r-1,1);
-        }else{
-            cout<<seg.to_max()<<endl;
-        }
-    }
-}
-
-int main(){
-    ios::sync_with_stdio(false);
-    cin.tie(0);
-    cout.tie(0);
-    int t = 1;
-    //cin >> t;
-    while (t--){
-        //solve_cnt();
-        solve_max();
-    }
-    return 0;
-}
+// 使用示例（放在 solve 里）
+// RunTree t("ABCA");
+// assert(t.to_ans()==2);
+// t.update(1,1,2);
+// auto res = t.query(0,3);
+// assert(res.mx[0]==2 && res.cnt[0]==2);
